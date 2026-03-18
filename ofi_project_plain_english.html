@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>OFI Project — Plain English</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: Georgia, 'Times New Roman', serif;
+    background: #faf9f7;
+    color: #2c2c2c;
+    line-height: 1.8;
+    padding: 0;
+  }
+
+  /* ── Hero ── */
+  .hero {
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 60%, #0f3460 100%);
+    color: #fff;
+    text-align: center;
+    padding: 72px 32px 80px;
+  }
+  .hero .eyebrow {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: #a8c8ff;
+    margin-bottom: 18px;
+  }
+  .hero h1 {
+    font-size: 38px;
+    font-weight: 400;
+    color: #f0f6ff;
+    line-height: 1.25;
+    max-width: 680px;
+    margin: 0 auto 18px;
+  }
+  .hero h1 em { font-style: italic; color: #7dd3fc; }
+  .hero .lead {
+    font-size: 17px;
+    color: #93b4d0;
+    max-width: 560px;
+    margin: 0 auto;
+    line-height: 1.7;
+  }
+
+  /* ── Layout ── */
+  .content {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 60px 28px 100px;
+  }
+
+  /* ── Section headers ── */
+  .section-label {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #0f3460;
+    margin-bottom: 6px;
+  }
+  h2 {
+    font-size: 26px;
+    font-weight: 400;
+    color: #1a1a2e;
+    margin-bottom: 18px;
+    line-height: 1.3;
+  }
+  h3 {
+    font-size: 18px;
+    font-weight: 700;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    color: #1a1a2e;
+    margin: 28px 0 8px;
+  }
+  p {
+    font-size: 16px;
+    color: #3a3a3a;
+    margin-bottom: 16px;
+  }
+
+  /* ── Divider ── */
+  .divider {
+    border: none;
+    border-top: 1px solid #e2ded8;
+    margin: 48px 0;
+  }
+
+  /* ── Analogy box ── */
+  .analogy {
+    background: #fffbf0;
+    border-left: 4px solid #f59e0b;
+    border-radius: 0 8px 8px 0;
+    padding: 18px 22px;
+    margin: 24px 0;
+  }
+  .analogy .alabel {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #b45309;
+    margin-bottom: 6px;
+  }
+  .analogy p {
+    font-size: 15px;
+    color: #44311a;
+    margin: 0;
+  }
+  .analogy p + p { margin-top: 10px; }
+
+  /* ── Key point box ── */
+  .keypoint {
+    background: #f0f7ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 8px;
+    padding: 18px 22px;
+    margin: 24px 0;
+  }
+  .keypoint .klabel {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #1d4ed8;
+    margin-bottom: 6px;
+  }
+  .keypoint p { font-size: 15px; color: #1e3a6e; margin: 0; }
+  .keypoint p + p { margin-top: 10px; }
+
+  /* ── Step cards ── */
+  .steps { display: flex; flex-direction: column; gap: 0; margin: 32px 0; }
+  .step {
+    display: flex;
+    gap: 20px;
+    padding-bottom: 36px;
+    position: relative;
+  }
+  .step:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    left: 19px;
+    top: 42px;
+    bottom: 0;
+    width: 2px;
+    background: #e2ded8;
+  }
+  .step-num {
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #0f3460;
+    color: #fff;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .step-body {}
+  .step-body h3 { margin: 6px 0 8px; }
+  .step-body p { font-size: 15px; }
+
+  /* ── Outcome grid ── */
+  .outcome-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 24px 0;
+  }
+  .outcome-card {
+    border: 1px solid #e2ded8;
+    border-radius: 10px;
+    padding: 20px;
+    background: #fff;
+  }
+  .outcome-card .oc-icon { font-size: 28px; margin-bottom: 10px; }
+  .outcome-card h4 {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: #1a1a2e;
+    margin-bottom: 8px;
+  }
+  .outcome-card p { font-size: 14px; color: #5a5a5a; margin: 0; line-height: 1.6; }
+
+  /* ── Quote ── */
+  blockquote {
+    border-left: 3px solid #0f3460;
+    margin: 28px 0;
+    padding: 4px 0 4px 22px;
+    font-size: 19px;
+    font-style: italic;
+    color: #0f3460;
+    line-height: 1.5;
+  }
+
+  /* ── Honest section ── */
+  .honest {
+    background: #fff8f1;
+    border: 1px solid #fed7aa;
+    border-radius: 10px;
+    padding: 24px 26px;
+    margin: 32px 0;
+  }
+  .honest h3 { color: #92400e; margin-top: 0; font-size: 16px; }
+  .honest p { font-size: 14.5px; color: #6b3d1c; }
+  .honest ul { padding-left: 20px; }
+  .honest ul li { font-size: 14.5px; color: #6b3d1c; margin-bottom: 8px; line-height: 1.6; }
+
+  /* ── Footer ── */
+  footer {
+    background: #1a1a2e;
+    color: #6b7a99;
+    text-align: center;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    font-size: 12px;
+    padding: 28px;
+  }
+  footer strong { color: #a8c8ff; }
+
+  @media (max-width: 600px) {
+    .hero h1 { font-size: 26px; }
+    .outcome-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════ HERO ══════════ -->
+<div class="hero">
+  <div class="eyebrow">Plain English Summary</div>
+  <h1>Can we predict whether the stock market will go up or down — <em>and does the answer change depending on how chaotic the market already is?</em></h1>
+  <p class="lead">A research project explained without jargon, equations, or assumed financial knowledge — including what the data actually showed.</p>
+  <div style="margin-top:24px; display:inline-block; background:#1e3a1e; border:1px solid #4ade80; border-radius:8px; padding:10px 24px; font-family:'Segoe UI',system-ui,sans-serif; font-size:13px; color:#86efac; letter-spacing:0.3px;">
+    ⚠ &nbsp;<strong>Verdict: Clean null result.</strong> &nbsp;The hypothesis was not confirmed. The project is complete and the findings are documented below.
+  </div>
+</div>
+
+<!-- ══════════ CONTENT ══════════ -->
+<div class="content">
+
+  <!-- THE BIG QUESTION -->
+  <div class="section-label">The Big Question</div>
+  <h2>What is this project actually trying to do?</h2>
+
+  <p>
+    Imagine you're standing outside a concert venue. There's a long line of people trying to get in
+    and only a handful trying to leave. You could reasonably guess: this show is popular, demand is
+    high, and the price of a scalped ticket is probably going up.
+  </p>
+  <p>
+    Stock markets work similarly. Every second, thousands of people are either <strong>trying to
+    buy</strong> shares or <strong>trying to sell</strong> them. When there are dramatically more
+    buyers than sellers — or vice versa — that imbalance tends to push the price in a predictable
+    direction, at least briefly.
+  </p>
+  <p>
+    This project asks: <strong>can we measure that buyer-vs-seller imbalance and use it to predict
+    whether the price will go up or down in the next few minutes?</strong>
+  </p>
+  <p>
+    But it goes one step further. It also asks: <strong>does this trick work equally well on calm,
+    quiet days as it does on wild, chaotic ones?</strong> Our hunch is that it doesn't — and
+    the project is designed to find out.
+  </p>
+
+  <blockquote>
+    "Does buying pressure predict near-term stock prices — and does that depend on how turbulent
+    the market is right now?"
+  </blockquote>
+
+  <hr class="divider" />
+
+  <!-- WHAT IS OFI -->
+  <div class="section-label">The Core Concept</div>
+  <h2>What is "order flow imbalance"?</h2>
+
+  <p>
+    <strong>Order flow</strong> is just a fancy term for the stream of buy and sell orders
+    coming into the market. <strong>Imbalance</strong> means one side is dominating the other.
+  </p>
+  <p>
+    Think of a tug-of-war. Normally, buyers and sellers roughly balance each other out, and prices
+    stay stable. But when one side suddenly pulls much harder — say, a flood of buyers
+    all pile into a stock at once — prices get yanked in that direction.
+  </p>
+  <p>
+    Order flow imbalance (OFI) is a way of <em>measuring</em> which side is pulling harder
+    right now, and by how much.
+  </p>
+
+  <div class="analogy">
+    <div class="alabel">Everyday Analogy</div>
+    <p>
+      Picture a farmers' market stall selling strawberries. If 20 people walk up to buy in the
+      next five minutes and only 2 people are selling theirs back, you'd expect the price to
+      rise. Order flow imbalance is that 20-vs-2 count — compressed into a single number —
+      applied to a stock.
+    </p>
+  </div>
+
+  <p>
+    The honest catch: in this project we don't actually have perfect data about who is buying
+    and who is selling. We only have the stock's price and how many shares changed hands each
+    minute. So we use a shortcut: <strong>if the price went up in the last minute, we assume
+    buyers were in control; if it went down, sellers were.</strong> It's a rough approximation —
+    like guessing who won a tug-of-war by seeing which direction the rope moved, rather than
+    watching the actual match.
+  </p>
+
+  <hr class="divider" />
+
+  <!-- WHAT ARE REGIMES -->
+  <div class="section-label">The Key Twist</div>
+  <h2>What is a "volatility regime" and why does it matter?</h2>
+
+  <p>
+    Markets have moods. Some days are calm and uneventful — prices drift gently, trading is
+    routine. Other stretches feel like a roller coaster — prices swing wildly, news breaks
+    constantly, traders are on edge. Researchers call these distinct states <strong>regimes</strong>.
+  </p>
+  <p>
+    <strong>Volatility</strong> is just the technical word for "how much prices are swinging."
+    High volatility = wild swings. Low volatility = calm, stable movement.
+  </p>
+  <p>
+    Here's the key idea behind this project: <strong>buying pressure probably matters more
+    during turbulent times.</strong>
+  </p>
+
+  <div class="analogy">
+    <div class="alabel">Everyday Analogy — Rumor in a Crowded Room</div>
+    <p>
+      Imagine two scenarios. In a quiet library, someone whispers a hot tip to you. A few people
+      notice you buying a book. The effect on the bookstore's sales? Minimal.
+    </p>
+    <p>
+      Now imagine a busy stock trading floor in the middle of a market panic. Someone starts
+      buying aggressively. Every trader sees it, interprets it as a signal that someone knows
+      something, and piles in. The same amount of buying pressure causes a much bigger price move.
+    </p>
+    <p>
+      That's the hypothesis: <strong>the same signal (buying pressure) has different strength
+      depending on the environment (calm vs. chaotic).</strong>
+    </p>
+  </div>
+
+  <p>
+    The challenge is that we can't directly observe which "mood" the market is in. It's hidden.
+    We have to <em>infer</em> it from what we can see — price swings and trading activity —
+    using a statistical method specifically designed to find hidden states. More on that below.
+  </p>
+
+  <hr class="divider" />
+
+  <!-- THE 5 STEPS -->
+  <div class="section-label">The Process</div>
+  <h2>How the project works, step by step</h2>
+
+  <div class="steps">
+
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-body">
+        <h3>Gather the raw data</h3>
+        <p>
+          We download a record of SPY's price and trading volume every five minutes,
+          going back about 60 days. SPY is an exchange-traded fund that tracks the
+          S&amp;P 500 — essentially a single stock that represents the US stock market
+          as a whole.
+        </p>
+        <p>
+          Five-minute snapshots give us roughly 4,700 data points — enough to identify
+          patterns, but not so much that the computer drowns in data. We specifically
+          use regular trading hours only (9:30am–4:00pm New York time), discarding
+          overnight and weekend gaps which would create misleading jumps.
+        </p>
+        <p>
+          Each data point tells us: <em>at this moment, what was the price, and how many
+          shares were traded?</em>
+        </p>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-body">
+        <h3>Turn raw data into meaningful signals</h3>
+        <p>
+          Raw price and volume data on their own aren't useful for prediction. We need to
+          cook them into three specific ingredients:
+        </p>
+        <p>
+          <strong>Buying pressure score (OFI):</strong> For each 5-minute window, we look at
+          whether the price moved up or down, and multiply that by how many shares were traded.
+          A large positive number means a lot of activity on the buy side. A large negative
+          means sellers dominated.
+        </p>
+        <p>
+          <strong>Turbulence score (Realized Volatility):</strong> How much has the price been
+          swinging over the past 20 periods (about 100 minutes)? A high score means we're in
+          a wild patch. A low score means things are calm. This becomes the "market mood" signal.
+        </p>
+        <p>
+          <strong>Future return (our target):</strong> Did the price go up or down in the
+          next 5 minutes? This is what we're trying to predict. We can only measure it
+          after the fact — it's the "answer key."
+        </p>
+        <p>
+          All three signals are then normalized — rescaled so they're comparable regardless
+          of whether the stock was at $600 or $700, or whether it was a slow Tuesday or a
+          hectic Friday.
+        </p>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-body">
+        <h3>Find the hidden market moods automatically</h3>
+        <p>
+          Here's where things get clever. We need to label each 5-minute window as either
+          "calm market" or "turbulent market." But nobody tells us which is which — we
+          have to figure it out from the data itself.
+        </p>
+        <p>
+          We use a method called a <strong>Hidden Markov Model (HMM)</strong>. Think of it
+          as a detective that watches patterns over time and infers which of two "hidden states"
+          the market is in at each moment.
+        </p>
+
+        <div class="analogy">
+          <div class="alabel">Everyday Analogy — Reading the Weather Without Looking Outside</div>
+          <p>
+            Imagine you're locked in a room with no windows. Someone slides you a sheet of paper
+            every hour that says "umbrella sales: 400" and "jacket sales: 300." You can't see
+            the sky, but you can <em>infer</em> the weather from those numbers. High umbrella
+            sales + high jacket sales probably means it's cold and rainy (one hidden state).
+            Low sales probably means it's sunny (another hidden state).
+          </p>
+          <p>
+            Also, weather tends to persist — if it rained today, it probably rains tomorrow too.
+            The HMM uses this same idea: if the market was turbulent in the last period,
+            it's probably still turbulent now.
+          </p>
+        </div>
+
+        <p>
+          The HMM examines our buying pressure score and turbulence score and says:
+          "Looking at how these two signals behave together, and how the market tends to
+          stay in the same mood for stretches of time, here's my best guess about whether
+          each 5-minute window was calm or turbulent."
+        </p>
+        <p>
+          The result: every one of our 4,700 data points now has a label —
+          <strong>Low-Volatility Regime</strong> or <strong>High-Volatility Regime.</strong>
+        </p>
+
+        <div style="background:#0f2a0f; border:1px solid #4ade80; border-radius:8px; padding:14px 16px; margin-top:12px; font-family:'Segoe UI',system-ui,sans-serif;">
+          <div style="font-size:10px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:#4ade80; margin-bottom:6px;">✓ This step worked well</div>
+          <p style="font-size:14px; color:#a7f3d0; margin:0; line-height:1.6;">
+            The HMM converged cleanly and found two genuinely interpretable market moods:
+            <strong style="color:#d1fae5">High-Volatility</strong> (42% of the data, turbulent periods) and
+            <strong style="color:#d1fae5">Low-Volatility</strong> (58%, calm periods). Crucially, once the
+            market entered a mood it stayed there — each regime lasted an average of 2–3 hours before
+            switching. That's a sign the algorithm found real structure, not random noise.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-body">
+        <h3>Test whether buying pressure predicts future prices — separately for each mood</h3>
+        <p>
+          Now we run a prediction exercise. We take all the Low-Volatility windows and ask:
+          <em>"In calm markets, does the buying pressure score from this 5-minute window
+          predict whether the price goes up or down in the next 5 minutes?"</em>
+        </p>
+        <p>
+          Then we do the same for High-Volatility windows.
+        </p>
+        <p>
+          We also run the same exercise on all windows combined, ignoring mood entirely.
+          That's our baseline — the "boring" version that treats every moment the same.
+        </p>
+
+        <div class="keypoint">
+          <div class="klabel">The Core Test</div>
+          <p>
+            If our hypothesis is right, we should find that buying pressure is a stronger
+            predictor during turbulent periods than calm ones. Specifically, a one-unit
+            increase in buying pressure should correspond to a larger price move in high-volatility
+            periods than in low-volatility ones.
+          </p>
+          <p style="margin-top:10px">
+            We use a standard statistical technique (regression) to measure the strength of
+            this relationship, and we check whether the difference between calm and turbulent
+            is large enough to rule out random chance.
+          </p>
+        </div>
+
+        <p>
+          We also correct for a subtle problem: in financial data, what happened in the
+          last minute tends to slightly influence what happens next. Ignoring this would
+          make our confidence intervals too narrow and our results look more certain than
+          they are. We apply a correction (Newey-West) to account for it.
+        </p>
+
+        <div style="background:#2a0f0f; border:1px solid #f87171; border-radius:8px; padding:14px 16px; margin-top:12px; font-family:'Segoe UI',system-ui,sans-serif;">
+          <div style="font-size:10px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:#f87171; margin-bottom:6px;">✗ The hypothesis was not confirmed</div>
+          <p style="font-size:14px; color:#fecaca; margin:0 0 10px 0; line-height:1.6;">
+            When we ran the actual prediction test, the buying pressure score showed <strong style="color:#fff">no meaningful relationship</strong>
+            with future prices — in either market mood. The full data results:
+          </p>
+          <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; font-size:12px;">
+            <div style="background:#1a0808; border-radius:6px; padding:10px; text-align:center;">
+              <div style="color:#f87171; font-weight:700; font-size:18px;">0.06%</div>
+              <div style="color:#fca5a5; margin-top:3px;">R² — how much of price movement our model explains (essentially zero)</div>
+            </div>
+            <div style="background:#1a0808; border-radius:6px; padding:10px; text-align:center;">
+              <div style="color:#f87171; font-weight:700; font-size:18px;">p = 0.94</div>
+              <div style="color:#fca5a5; margin-top:3px;">Statistical significance of the OFI signal (far above any meaningful threshold)</div>
+            </div>
+            <div style="background:#1a0808; border-radius:6px; padding:10px; text-align:center;">
+              <div style="color:#f87171; font-weight:700; font-size:18px;">p = 0.39</div>
+              <div style="color:#fca5a5; margin-top:3px;">Test for regime heterogeneity — the two market moods show no significant difference</div>
+            </div>
+          </div>
+          <p style="font-size:13px; color:#fca5a5; margin:10px 0 0 0; line-height:1.6;">
+            One strange detail: in the Low-Vol regime, the buying pressure signal actually pointed
+            <em>backward</em> — more buying was weakly associated with prices going <em>down</em>.
+            This almost certainly reflects noise in our imprecise measurement rather than a real pattern.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">5</div>
+      <div class="step-body">
+        <h3>Prove it works on data the model has never seen</h3>
+        <p>
+          Finding a pattern in historical data is easy if you look hard enough —
+          you can always fit a story to the past. The real test is whether
+          that pattern holds up on <em>new</em> data.
+        </p>
+        <p>
+          We do this with a technique called <strong>walk-forward validation.</strong>
+          Imagine you're a trader in January 2026. You only use data from before January
+          to build your model. Then you test it on January. Then you add January's data
+          and test on February. And so on, five times.
+        </p>
+
+        <div class="analogy">
+          <div class="alabel">Everyday Analogy — The Weather Forecaster Test</div>
+          <p>
+            Don't judge a forecaster by how well they explain last year's weather after it
+            already happened. Judge them by whether their predictions <em>before</em> the
+            weather arrived were accurate. Walk-forward validation does exactly this for
+            our stock prediction model — we only ever test on data the model hadn't seen yet.
+          </p>
+        </div>
+
+        <p>
+          We also run a formal statistical test (Diebold-Mariano) to ask: <em>"Is the
+          mood-aware model significantly more accurate than the dumb baseline — or could
+          this difference just be random luck?"</em> Only if the test says the gap is too
+          large to be coincidence do we claim the mood-aware model actually works.
+        </p>
+
+        <div style="background:#2a0f0f; border:1px solid #f87171; border-radius:8px; padding:14px 16px; margin-top:12px; font-family:'Segoe UI',system-ui,sans-serif;">
+          <div style="font-size:10px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:#f87171; margin-bottom:6px;">✗ Both models failed the real-world test</div>
+          <p style="font-size:14px; color:#fecaca; margin:0 0 10px 0; line-height:1.6;">
+            On data the models had never seen, both the mood-aware model <em>and</em> the simple
+            baseline performed <strong style="color:#fff">worse than just predicting the average</strong>.
+            The mood-aware model was actually slightly worse than the simpler one.
+          </p>
+          <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; font-size:12px;">
+            <div style="background:#1a0808; border-radius:6px; padding:10px; text-align:center;">
+              <div style="color:#f87171; font-weight:700; font-size:18px;">−0.64%</div>
+              <div style="color:#fca5a5; margin-top:3px;">OOS accuracy gain — mood-aware model (negative = worse than guessing the average)</div>
+            </div>
+            <div style="background:#1a0808; border-radius:6px; padding:10px; text-align:center;">
+              <div style="color:#f87171; font-weight:700; font-size:18px;">−0.38%</div>
+              <div style="color:#fca5a5; margin-top:3px;">OOS accuracy gain — simple baseline (also worse than the average benchmark)</div>
+            </div>
+            <div style="background:#1a0808; border-radius:6px; padding:10px; text-align:center;">
+              <div style="color:#f87171; font-weight:700; font-size:18px;">p = 0.41</div>
+              <div style="color:#fca5a5; margin-top:3px;">Statistical test comparing the two models — no meaningful difference between them</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /steps -->
+
+  <hr class="divider" />
+
+  <!-- ACTUAL RESULTS -->
+  <div class="section-label">The Results</div>
+  <h2>What the data actually showed</h2>
+
+  <p>
+    The project produced a clean, honest answer: <strong>the hypothesis was not confirmed.</strong>
+    Here is the complete scorecard, component by component.
+  </p>
+
+  <!-- Results scorecard -->
+  <div style="border:1px solid #e2ded8; border-radius:10px; overflow:hidden; margin:24px 0; font-family:'Segoe UI',system-ui,sans-serif;">
+    <!-- Header -->
+    <div style="background:#1a1a2e; padding:14px 20px; display:flex; justify-content:space-between; align-items:center;">
+      <span style="color:#f0f6ff; font-weight:700; font-size:14px;">Results Scorecard</span>
+      <span style="background:#991b1b; color:#fecaca; font-size:10px; font-weight:700; letter-spacing:1px; text-transform:uppercase; padding:3px 10px; border-radius:20px;">Null Result</span>
+    </div>
+    <!-- Rows -->
+    <div style="border-top:1px solid #e2ded8; padding:14px 20px; display:flex; gap:16px; align-items:flex-start; background:#fff;">
+      <div style="font-size:20px; flex-shrink:0; margin-top:2px;">✅</div>
+      <div>
+        <div style="font-weight:700; font-size:14px; color:#1a1a2e; margin-bottom:3px;">Market mood detection — Worked</div>
+        <div style="font-size:13px; color:#5a5a5a; line-height:1.6;">
+          The algorithm successfully found two distinct, persistent market moods in the data. High-Vol (turbulent, ~42% of the time)
+          and Low-Vol (calm, ~58%). Once in a mood, the market stayed there for an average of 2–3 hours. This part of the project
+          performed exactly as designed.
+        </div>
+      </div>
+    </div>
+    <div style="border-top:1px solid #e2ded8; padding:14px 20px; display:flex; gap:16px; align-items:flex-start; background:#fafafa;">
+      <div style="font-size:20px; flex-shrink:0; margin-top:2px;">❌</div>
+      <div>
+        <div style="font-weight:700; font-size:14px; color:#1a1a2e; margin-bottom:3px;">Buying pressure predicts prices — Did not work</div>
+        <div style="font-size:13px; color:#5a5a5a; line-height:1.6;">
+          When we ran the statistical test, the buying pressure score had essentially <em>zero</em> relationship with where prices
+          went next. A p-value of 0.94 means the data is almost perfectly consistent with OFI having no predictive power at all.
+          The model explained 0.06% of price movements — effectively nothing.
+        </div>
+      </div>
+    </div>
+    <div style="border-top:1px solid #e2ded8; padding:14px 20px; display:flex; gap:16px; align-items:flex-start; background:#fff;">
+      <div style="font-size:20px; flex-shrink:0; margin-top:2px;">❌</div>
+      <div>
+        <div style="font-weight:700; font-size:14px; color:#1a1a2e; margin-bottom:3px;">Market mood changes the signal's strength — Did not work</div>
+        <div style="font-size:13px; color:#5a5a5a; line-height:1.6;">
+          The formal statistical test for whether the buying pressure signal works differently in turbulent vs. calm markets returned
+          a p-value of 0.39. That means there is no statistically meaningful difference between the two moods — the core hypothesis
+          of the project is not supported. Oddly, in the calm regime the signal was slightly <em>backward</em> — more buying weakly
+          predicted price declines. This is almost certainly measurement noise, not a real effect.
+        </div>
+      </div>
+    </div>
+    <div style="border-top:1px solid #e2ded8; padding:14px 20px; display:flex; gap:16px; align-items:flex-start; background:#fafafa;">
+      <div style="font-size:20px; flex-shrink:0; margin-top:2px;">❌</div>
+      <div>
+        <div style="font-weight:700; font-size:14px; color:#1a1a2e; margin-bottom:3px;">Predictions on new data — Did not work</div>
+        <div style="font-size:13px; color:#5a5a5a; line-height:1.6;">
+          Both the mood-aware model and the simple baseline were tested on data they had never seen. Both performed <em>worse</em>
+          than simply predicting "prices will move by the historical average amount." The mood-aware model was actually slightly worse
+          than the simpler one. A formal comparison test found no statistically meaningful difference between them (p = 0.41).
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="keypoint">
+    <div class="klabel">Why this is still a valid result</div>
+    <p>
+      A null result — finding that something <em>doesn't</em> work — is just as scientifically
+      legitimate as finding something that does. In fact, it's arguably more valuable here:
+      it tells us precisely <strong>where the ceiling is</strong> for this approach with freely
+      available data. Any researcher who claims this method works with this kind of data should
+      be skeptical. The honest answer is: it doesn't, at least not with the tools and data we had.
+    </p>
+    <p style="margin-top:10px;">
+      The project also demonstrates the right way to do research: state a hypothesis up front,
+      design tests that could genuinely prove it wrong, and report exactly what you found —
+      not just the parts that look good.
+    </p>
+  </div>
+
+  <hr class="divider" />
+
+  <!-- WHY IT'S HARD -->
+  <div class="section-label">The Honest Part</div>
+  <h2>Why this is genuinely difficult — and where the project hits walls</h2>
+
+  <div class="honest">
+    <h3>⚠ Known limitations, stated plainly</h3>
+    <ul>
+      <li>
+        <strong>Our measurement of buying pressure is imprecise.</strong> We're guessing
+        who is buying based on price direction. Real professional research uses order book
+        data — a live record of every pending buy and sell order — which is expensive and
+        not freely available. Our approximation misclassifies roughly 1 in 3 trades.
+      </li>
+      <li>
+        <strong>We only have 60 days of data.</strong> That sounds like a lot, but for
+        statistical purposes it's on the short side. Our results carry more uncertainty
+        than they would with years of data.
+      </li>
+      <li>
+        <strong>The market mood labels are our best guess, not ground truth.</strong>
+        The HMM assigns each period to "calm" or "turbulent" based on patterns — but it
+        could be wrong. And we don't account for <em>how wrong</em> it might be when
+        making our predictions. It's like using a slightly blurry map.
+      </li>
+      <li>
+        <strong>We only studied one asset (SPY).</strong> Results for the broad US stock
+        market index might not apply to individual company stocks, foreign markets,
+        commodities, or cryptocurrencies.
+      </li>
+      <li>
+        <strong>We didn't account for trading costs.</strong> Even if buying pressure does
+        predict a tiny move, the fees and the price impact of placing your own trade might
+        wipe out any profit. This project is purely academic — no actual trading was attempted
+        or simulated with realistic costs.
+      </li>
+    </ul>
+  </div>
+
+  <hr class="divider" />
+
+  <!-- THE BIGGER PICTURE -->
+  <div class="section-label">Why It Matters</div>
+  <h2>What's the point of all this?</h2>
+
+  <p>
+    This project sits at the intersection of two big questions that financial economists
+    have debated for decades:
+  </p>
+
+  <p>
+    <strong>1. Can markets be predicted?</strong> The traditional view is that markets are
+    "efficient" — all available information is already priced in, so you can't reliably predict
+    the next move. A mountain of academic research, and the existence of profitable hedge funds,
+    suggests the reality is more nuanced: markets are <em>mostly</em> efficient, but certain
+    patterns persist, especially at short time horizons.
+  </p>
+
+  <p>
+    <strong>2. Do informed traders leave footprints?</strong> Professional investors with
+    genuine information advantages (say, a fund that has analyzed a company more deeply
+    than anyone else) have to <em>trade</em> to profit. When they do, they shift the balance
+    of buyers to sellers in a way that — briefly — predicts where the price is going. This
+    project tries to detect those footprints.
+  </p>
+
+  <p>
+    Beyond the specific findings, this project demonstrates the kind of rigorous,
+    hypothesis-driven quantitative research that professional firms like hedge funds
+    and asset managers conduct: start with an economic theory, measure it carefully,
+    test it honestly, and report what you found — including the parts that don't work.
+  </p>
+
+  <p>
+    In this case, the honest finding is that <strong>freely available data is not enough.</strong>
+    The buying pressure signal you can construct from Yahoo Finance data is too noisy, and
+    60 days of history is too short, to detect the effect even if it exists. This is not a flaw
+    in the design — it is the answer. To do this properly, you would need a data feed that
+    shows every pending buy and sell order in real time (available from professional vendors for
+    thousands of dollars per month) and years of history rather than two months.
+  </p>
+
+  <p>
+    That gap between "what academic research describes" and "what you can actually replicate
+    with free tools" is itself a meaningful lesson about the barrier to entry in quantitative finance.
+  </p>
+
+  <blockquote>
+    "The goal is not to prove we're right. It's to find out what's actually true — even when the answer is no."
+  </blockquote>
+
+</div><!-- /content -->
+
+<!-- ══════════ FOOTER ══════════ -->
+<footer>
+  <strong>Order Flow Imbalance Project</strong> — SPY Regime-Conditioned Predictive Analysis<br />
+  A quantitative research project. March 2026.
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>OFI Project — End-to-End Pipeline</title>
+<style>
+  /* ─── Reset & Base ─────────────────────────────────────── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: #0d1117;
+    color: #e6edf3;
+    min-height: 100vh;
+    padding: 40px 24px 80px;
+  }
+
+  /* ─── Page Header ───────────────────────────────────────── */
+  .page-header {
+    text-align: center;
+    margin-bottom: 56px;
+  }
+  .page-header .badge {
+    display: inline-block;
+    background: linear-gradient(135deg, #1f6feb, #388bfd);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    padding: 4px 12px;
+    border-radius: 20px;
+    margin-bottom: 16px;
+  }
+  .page-header h1 {
+    font-size: 30px;
+    font-weight: 800;
+    color: #f0f6ff;
+    line-height: 1.2;
+    margin-bottom: 12px;
+  }
+  .page-header h1 span { color: #58a6ff; }
+  .page-header .subtitle {
+    font-size: 14px;
+    color: #8b949e;
+    max-width: 700px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+
+  /* ─── Hypothesis Box ────────────────────────────────────── */
+  .hypothesis-box {
+    max-width: 860px;
+    margin: 0 auto 60px;
+    border: 1px solid #30363d;
+    border-left: 4px solid #58a6ff;
+    background: #161b22;
+    border-radius: 8px;
+    padding: 20px 24px;
+  }
+  .hypothesis-box .label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: #58a6ff;
+    margin-bottom: 8px;
+  }
+  .hypothesis-box p {
+    font-size: 13.5px;
+    color: #c9d1d9;
+    line-height: 1.65;
+  }
+  .hypothesis-box p strong { color: #f0f6ff; }
+
+  /* ─── Pipeline Container ─────────────────────────────────── */
+  .pipeline {
+    max-width: 1080px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    position: relative;
+  }
+
+  /* vertical spine */
+  .pipeline::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: linear-gradient(to bottom, #1f6feb, #3fb950, #f0883e, #bc8cff, #db6d28);
+    transform: translateX(-50%);
+    z-index: 0;
+  }
+
+  /* ─── Stage Card ─────────────────────────────────────────── */
+  .stage {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: 1fr 56px 1fr;
+    gap: 0;
+    margin-bottom: 32px;
+  }
+
+  /* center node */
+  .stage-node {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding-top: 18px;
+  }
+  .stage-num {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    font-weight: 800;
+    border: 3px solid;
+    background: #0d1117;
+    flex-shrink: 0;
+  }
+
+  /* left card */
+  .stage-left { padding-right: 20px; text-align: right; }
+  /* right card */
+  .stage-right { padding-left: 20px; text-align: left; }
+
+  .card {
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 10px;
+    padding: 18px 20px;
+    transition: border-color 0.2s;
+  }
+  .card:hover { border-color: #58a6ff44; }
+
+  .card-title {
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 6px;
+  }
+  .card-sub {
+    font-size: 11px;
+    color: #6e7681;
+    margin-bottom: 10px;
+    font-style: italic;
+  }
+  .card p {
+    font-size: 12.5px;
+    color: #c9d1d9;
+    line-height: 1.65;
+    margin-bottom: 8px;
+  }
+
+  /* ─── Tags / Pills ──────────────────────────────────────── */
+  .tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+  .stage-left .tags { justify-content: flex-end; }
+  .tag {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 20px;
+    letter-spacing: 0.3px;
+  }
+
+  /* ─── Equation Block ─────────────────────────────────────── */
+  .eq {
+    background: #0d1117;
+    border: 1px solid #30363d;
+    border-radius: 6px;
+    font-family: 'Courier New', monospace;
+    font-size: 12px;
+    color: #79c0ff;
+    padding: 8px 12px;
+    margin-top: 8px;
+    text-align: left;
+    line-height: 1.5;
+  }
+
+  /* ─── IO Strip ───────────────────────────────────────────── */
+  .io-strip {
+    font-size: 11px;
+    background: #0d1117;
+    border: 1px solid #30363d;
+    border-radius: 6px;
+    padding: 6px 10px;
+    margin-top: 8px;
+    color: #8b949e;
+    text-align: left;
+    line-height: 1.6;
+  }
+  .io-strip .io-label {
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+  }
+
+  /* ─── Warning Note ───────────────────────────────────────── */
+  .warn {
+    background: #1f1407;
+    border: 1px solid #d29922;
+    border-radius: 6px;
+    font-size: 11px;
+    color: #d29922;
+    padding: 6px 10px;
+    margin-top: 8px;
+    line-height: 1.5;
+    text-align: left;
+  }
+  .warn::before { content: '⚠ '; font-weight: 700; }
+
+  /* ─── Color schemes per stage ───────────────────────────── */
+  /* Stage 0: Hypothesis */
+  .s0 .stage-num  { border-color: #58a6ff; color: #58a6ff; }
+  .s0 .card-title { color: #58a6ff; }
+  .s0 .tag        { background: #1f6feb22; color: #58a6ff; border: 1px solid #1f6feb55; }
+
+  /* Stage 1: Data */
+  .s1 .stage-num  { border-color: #3fb950; color: #3fb950; }
+  .s1 .card-title { color: #3fb950; }
+  .s1 .tag        { background: #23863622; color: #3fb950; border: 1px solid #23863655; }
+
+  /* Stage 2: Features */
+  .s2 .stage-num  { border-color: #f0883e; color: #f0883e; }
+  .s2 .card-title { color: #f0883e; }
+  .s2 .tag        { background: #9e340022; color: #f0883e; border: 1px solid #9e340055; }
+
+  /* Stage 3: HMM */
+  .s3 .stage-num  { border-color: #bc8cff; color: #bc8cff; }
+  .s3 .card-title { color: #bc8cff; }
+  .s3 .tag        { background: #6e40c922; color: #bc8cff; border: 1px solid #6e40c955; }
+
+  /* Stage 4: OLS */
+  .s4 .stage-num  { border-color: #58a6ff; color: #58a6ff; }
+  .s4 .card-title { color: #58a6ff; }
+  .s4 .tag        { background: #1f6feb22; color: #58a6ff; border: 1px solid #1f6feb55; }
+
+  /* Stage 5: Validation */
+  .s5 .stage-num  { border-color: #db6d28; color: #db6d28; }
+  .s5 .card-title { color: #db6d28; }
+  .s5 .tag        { background: #9b4a1122; color: #db6d28; border: 1px solid #9b4a1155; }
+
+  /* ─── Full-Width Stages (data flow connectors) ──────────── */
+  .flow-connector {
+    max-width: 1080px;
+    margin: 0 auto 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    position: relative;
+    z-index: 2;
+  }
+  .flow-connector .arrow {
+    font-size: 22px;
+    color: #30363d;
+  }
+  .flow-pill {
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 20px;
+    font-size: 11px;
+    color: #8b949e;
+    padding: 4px 14px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+  }
+
+  /* ─── Outcome Box ────────────────────────────────────────── */
+  .outcome-section {
+    max-width: 1080px;
+    margin: 40px auto 0;
+  }
+  .outcome-title {
+    text-align: center;
+    font-size: 20px;
+    font-weight: 800;
+    color: #f0f6ff;
+    margin-bottom: 24px;
+  }
+  .outcome-title span { color: #3fb950; }
+  .outcome-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+  .outcome-card {
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 10px;
+    padding: 20px 18px;
+  }
+  .outcome-card .oc-icon { font-size: 26px; margin-bottom: 10px; }
+  .outcome-card .oc-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #f0f6ff;
+    margin-bottom: 6px;
+  }
+  .outcome-card p {
+    font-size: 12px;
+    color: #8b949e;
+    line-height: 1.6;
+  }
+  .outcome-card p strong { color: #c9d1d9; }
+
+  /* ─── Limitations Panel ──────────────────────────────────── */
+  .limits-panel {
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-left: 4px solid #d29922;
+    border-radius: 8px;
+    padding: 20px 24px;
+    margin-top: 28px;
+  }
+  .limits-panel .lp-title {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: #d29922;
+    margin-bottom: 12px;
+  }
+  .limits-panel ul {
+    list-style: none;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 24px;
+  }
+  .limits-panel li {
+    font-size: 12px;
+    color: #8b949e;
+    line-height: 1.55;
+    padding-left: 14px;
+    position: relative;
+  }
+  .limits-panel li::before {
+    content: '•';
+    position: absolute;
+    left: 0;
+    color: #d29922;
+  }
+  .limits-panel li strong { color: #c9d1d9; }
+
+  /* ─── Stack Legend ───────────────────────────────────────── */
+  .stack-legend {
+    max-width: 1080px;
+    margin: 36px auto 0;
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 10px;
+    padding: 20px 24px;
+  }
+  .stack-legend .sl-title {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: #58a6ff;
+    margin-bottom: 14px;
+  }
+  .stack-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+  }
+  .stack-item {
+    background: #0d1117;
+    border: 1px solid #30363d;
+    border-radius: 6px;
+    padding: 8px 10px;
+    text-align: center;
+  }
+  .stack-item .si-lib {
+    font-family: 'Courier New', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    color: #79c0ff;
+  }
+  .stack-item .si-role {
+    font-size: 10px;
+    color: #6e7681;
+    margin-top: 3px;
+  }
+
+  /* ─── Result chips ───────────────────────────────────────── */
+  .result-chip {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin-bottom: 10px;
+  }
+  .chip-pass  { background: #0f2a0f; color: #4ade80; border: 1px solid #16a34a; }
+  .chip-fail  { background: #2a0f0f; color: #f87171; border: 1px solid #dc2626; }
+  .chip-mixed { background: #1a1200; color: #fbbf24; border: 1px solid #d97706; }
+
+  /* ─── Result number boxes ─────────────────────────────────── */
+  .result-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .result-box {
+    background: #0d1117;
+    border: 1px solid #30363d;
+    border-radius: 6px;
+    padding: 8px 10px;
+    text-align: center;
+  }
+  .result-box .rb-val {
+    font-size: 16px;
+    font-weight: 800;
+    font-family: 'Courier New', monospace;
+  }
+  .result-box .rb-lbl {
+    font-size: 10px;
+    color: #6e7681;
+    margin-top: 3px;
+    line-height: 1.4;
+  }
+  .rb-pass { color: #4ade80; }
+  .rb-fail { color: #f87171; }
+  .rb-warn { color: #fbbf24; }
+
+  /* ─── Verdict banner ──────────────────────────────────────── */
+  .verdict-banner {
+    max-width: 1080px;
+    margin: 0 auto 32px;
+    background: #160a0a;
+    border: 2px solid #dc2626;
+    border-radius: 10px;
+    padding: 20px 28px;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 20px;
+    align-items: center;
+  }
+  .verdict-banner .vb-icon { font-size: 40px; }
+  .verdict-banner .vb-title {
+    font-size: 18px;
+    font-weight: 800;
+    color: #f87171;
+    margin-bottom: 6px;
+  }
+  .verdict-banner .vb-body {
+    font-size: 13px;
+    color: #fca5a5;
+    line-height: 1.65;
+  }
+  .verdict-banner .vb-body strong { color: #fff; }
+
+  /* ─── Responsive ─────────────────────────────────────────── */
+  @media (max-width: 760px) {
+    .pipeline::before { display: none; }
+    .stage { grid-template-columns: 1fr; }
+    .stage-left, .stage-right { padding: 0; text-align: left; }
+    .stage-left .tags { justify-content: flex-start; }
+    .stage-node { flex-direction: row; gap: 12px; padding-top: 0; margin-bottom: 8px; }
+    .outcome-grid { grid-template-columns: 1fr; }
+    .stack-grid { grid-template-columns: repeat(3, 1fr); }
+    .limits-panel ul { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════════ PAGE HEADER ══════════════ -->
+<header class="page-header">
+  <div class="badge">Quantitative Research Pipeline</div>
+  <h1>Order Flow Imbalance &amp; <span>Latent Volatility Regimes</span></h1>
+  <p class="subtitle">
+    A five-stage pipeline that answers whether net buying pressure (OFI) predicts short-term
+    SPY returns — and whether that predictive power changes depending on the hidden market
+    volatility regime the market is currently in.
+  </p>
+</header>
+
+<!-- ══════════════ HYPOTHESIS ══════════════ -->
+<div class="hypothesis-box">
+  <div class="label">Core Research Hypothesis</div>
+  <p>
+    <strong>Question:</strong> Does order flow imbalance (OFI) predict 1-step-ahead returns in SPY,
+    and does this predictive power vary across latent volatility regimes?<br /><br />
+    <strong>Hypothesis H₁:</strong> OFI has statistically significant predictive power over short-term
+    SPY returns, and this predictive power is <strong>heterogeneous across latent volatility
+    regimes</strong> identified by a Hidden Markov Model (HMM). Specifically, β_OFI should be larger
+    in magnitude during high-volatility regimes, where informed order flow has greater price impact
+    <em>(Kyle, 1985; Easley, Lopez de Prado &amp; O'Hara, 2012)</em>.
+  </p>
+</div>
+
+<!-- ══════════════ PIPELINE ══════════════ -->
+<div class="pipeline">
+
+  <!-- ── STAGE 1: DATA COLLECTION ─────────────────────────── -->
+  <div class="stage s1">
+    <!-- LEFT: What & Why -->
+    <div class="stage-left">
+      <div class="card">
+        <div class="card-title">What &amp; Why</div>
+        <div class="card-sub">The raw material problem</div>
+        <p>
+          We need a time series of <strong>intraday price bars</strong> for SPY (S&amp;P 500 ETF).
+          Without tick-level order book data (Level-2), we must approximate order flow from
+          price changes and volume — so data quality sets the ceiling on all downstream analysis.
+        </p>
+        <p>
+          We use <strong>5-minute bars over 60 calendar days</strong> as the primary dataset
+          because the HMM needs enough bars to learn stable regime structure. 1-minute bars
+          only go back 7 days via yfinance — too short for reliable regime fitting.
+        </p>
+        <div class="io-strip">
+          <span class="io-label" style="color:#3fb950">Output →</span>
+          <br />spy_1m.parquet · spy_5m.parquet<br />
+          Cols: Open, High, Low, Close, Volume · Timezone: US/Eastern<br />
+          Filtered to 09:30–16:00 ET (regular session only)
+        </div>
+        <div class="tags">
+          <span class="tag">yfinance API</span>
+          <span class="tag">Parquet cache</span>
+          <span class="tag">Session filtering</span>
+          <span class="tag">1m · 5m bars</span>
+        </div>
+      </div>
+    </div>
+    <!-- CENTER NODE -->
+    <div class="stage-node">
+      <div class="stage-num">1</div>
+    </div>
+    <!-- RIGHT: How it works -->
+    <div class="stage-right">
+      <div class="card">
+        <div class="card-title">How It Works</div>
+        <div class="card-sub">notebook 01 · src/data_loader.py</div>
+        <p>
+          <strong>yfinance.download()</strong> pulls OHLCV bars directly from Yahoo Finance.
+          The data is cached to <strong>Parquet</strong> (columnar binary format) on first
+          download so subsequent runs read from disk — avoiding redundant API calls and
+          preserving exact dtypes (float64, int64, timezone-aware timestamps).
+        </p>
+        <p>
+          <strong>Session filtering:</strong> pre-market and after-hours bars are dropped.
+          Only 09:30–16:00 ET bars are kept — overnight gaps would otherwise inject fake
+          "jumps" into the volatility feature.
+        </p>
+        <p><strong>EDA checks run at this stage:</strong></p>
+        <p>
+          • Jarque-Bera test confirms <strong>fat tails</strong> (kurtosis ≫ 3)<br />
+          • U-shaped intraday volume profile (open/close spikes)<br />
+          • No missing timestamps in regular session
+        </p>
+        <div class="warn">
+          yfinance look-back limit: 1m = 7 calendar days, 5m = 60 days. No Level-2 order
+          book data. OFI will be approximated, not measured directly.
+        </div>
+      </div>
+    </div>
+  </div><!-- /stage 1 -->
+
+  <!-- CONNECTOR 1→2 -->
+  <div class="flow-connector">
+    <span class="arrow">↓</span>
+    <span class="flow-pill">spy_5m.parquet (raw OHLCV)</span>
+    <span class="arrow">↓</span>
+  </div>
+
+  <!-- ── STAGE 2: FEATURE ENGINEERING ──────────────────────── -->
+  <div class="stage s2">
+    <div class="stage-left">
+      <div class="card">
+        <div class="card-title">How It Works</div>
+        <div class="card-sub">notebook 02 · src/features.py</div>
+        <p>
+          Three features are constructed from raw OHLCV. Each serves a distinct role in the
+          downstream pipeline:
+        </p>
+        <p>
+          <strong>1. OFI proxy (tick rule):</strong> We don't know who is the buyer vs. seller
+          in each bar. The tick rule approximates it: if the price went up, classify the volume
+          as buyer-initiated; if down, seller-initiated.
+        </p>
+        <div class="eq">
+          OFI_t = sign(Close_t − Close_{t−1}) × Volume_t
+        </div>
+        <p style="margin-top:8px">
+          <strong>2. Realized volatility:</strong> Rolling 20-bar standard deviation of
+          log-returns. Captures the "choppiness" of the market at time t.
+        </p>
+        <div class="eq">
+          RealizedVol_t = std(log(Close_t/Close_{t-1}), window=20)
+        </div>
+        <p style="margin-top:8px">
+          <strong>3. Forward return (prediction target):</strong> The 1-bar-ahead log return.
+          This is what we're trying to predict.
+        </p>
+        <div class="eq">
+          ForwardReturn_t = log(Close_{t+1} / Close_t)
+        </div>
+        <p style="margin-top:8px">
+          <strong>Normalization:</strong> OFI and RealizedVol are z-scored within each trading
+          session (not across sessions), removing the intraday U-shape artifact in volume.
+        </p>
+      </div>
+    </div>
+    <div class="stage-node">
+      <div class="stage-num">2</div>
+    </div>
+    <div class="stage-right">
+      <div class="card">
+        <div class="card-title">What &amp; Why</div>
+        <div class="card-sub">Turning prices into signals</div>
+        <p>
+          Raw OHLCV bars have no predictive signal on their own. We need to construct
+          <strong>economically meaningful features</strong> that capture the two key forces
+          in microstructure theory:
+        </p>
+        <p>
+          <strong>Order flow imbalance (OFI)</strong> captures net buying pressure. According
+          to microstructure theory (Kyle 1985, Glosten &amp; Milgrom 1985), informed traders
+          exploit private information through directional order flow — which temporarily
+          moves prices. OFI is the proxy for that pressure.
+        </p>
+        <p>
+          <strong>Realized volatility</strong> captures the current "regime" of the market.
+          High-vol periods have wider spreads, more informed trading, and higher price impact —
+          exactly the conditions where OFI should be more predictive.
+        </p>
+        <div class="io-strip">
+          <span class="io-label" style="color:#f0883e">Output →</span><br />
+          spy_5m_features.parquet<br />
+          Cols: OFI, OFI_norm, RealizedVol, RealizedVol_norm, ForwardReturn, LogReturn
+        </div>
+        <div class="tags">
+          <span class="tag">Tick rule OFI</span>
+          <span class="tag">Realized vol</span>
+          <span class="tag">Z-score norm</span>
+          <span class="tag">Forward returns</span>
+        </div>
+        <div class="warn">
+          The tick rule misclassifies direction ~30–40% of the time (Odders-White, 2000).
+          Real OFI requires Level-2 LOB data (Cont et al., 2014). This introduces
+          attenuation bias — true β_OFI is likely larger than what we estimate.
+        </div>
+      </div>
+    </div>
+  </div><!-- /stage 2 -->
+
+  <!-- CONNECTOR 2→3 -->
+  <div class="flow-connector">
+    <span class="arrow">↓</span>
+    <span class="flow-pill">spy_5m_features.parquet (OFI_norm, RealizedVol_norm)</span>
+    <span class="arrow">↓</span>
+  </div>
+
+  <!-- ── STAGE 3: REGIME DETECTION ─────────────────────────── -->
+  <div class="stage s3">
+    <div class="stage-left">
+      <div class="card">
+        <div class="card-title">What &amp; Why</div>
+        <div class="card-sub">The market has moods — we need to find them</div>
+        <p>
+          Financial markets don't behave the same way all the time. There are distinct
+          <strong>regimes</strong>: calm, low-volatility periods and turbulent, high-volatility
+          periods. If OFI's predictive power depends on the regime, we need to <em>label</em>
+          each bar with its regime first.
+        </p>
+        <p>
+          The challenge: <strong>regimes are not observable</strong>. We can't look at a bar
+          and know what regime we're in — we have to infer it from the data. This is the
+          "hidden" in Hidden Markov Model.
+        </p>
+        <p>
+          <strong>Why HMM and not K-means or DBSCAN?</strong> K-means assigns each point
+          independently. HMM respects the <strong>temporal structure</strong> of the data:
+          regimes persist for extended periods (markets don't randomly switch every 5 minutes).
+          The Markov assumption encodes this persistence via a transition matrix.
+        </p>
+        <div class="io-strip">
+          <span class="io-label" style="color:#bc8cff">Output →</span><br />
+          spy_5m_regimes.parquet · regime_metadata.json<br />
+          Each bar labeled: Regime 0 (Low-Vol) or Regime 1 (High-Vol)
+        </div>
+        <div class="tags">
+          <span class="tag">Hidden Markov Model</span>
+          <span class="tag">EM Algorithm</span>
+          <span class="tag">Viterbi decoding</span>
+          <span class="tag">2-state Gaussian</span>
+        </div>
+      </div>
+    </div>
+    <div class="stage-node">
+      <div class="stage-num">3</div>
+    </div>
+    <div class="stage-right">
+      <div class="card">
+        <div class="card-title">How It Works</div>
+        <div class="card-sub">notebook 03 · src/regime_model.py · hmmlearn</div>
+        <p>
+          We fit a <strong>2-state Gaussian HMM</strong> on the feature matrix
+          [OFI_norm, RealizedVol_norm]. Each "state" (regime) is characterized by a
+          Gaussian distribution over these two features, plus a transition matrix
+          that says "if I'm in state 0 now, how likely am I to stay in state 0 next bar?"
+        </p>
+        <p><strong>Expectation-Maximization (EM):</strong></p>
+        <p>
+          EM alternates between two steps until convergence:<br />
+          <strong>E-step:</strong> given current parameters, compute the probability of being
+          in each state at each time step (using the Forward-Backward algorithm).<br />
+          <strong>M-step:</strong> update parameters (means, covariances, transition matrix)
+          to maximize the expected log-likelihood.
+        </p>
+        <div class="eq">
+          P(S_t | x_{1:T}) ← Forward-Backward (E-step)
+          μ_k, Σ_k, A ← argmax Q(θ) (M-step)
+        </div>
+        <p style="margin-top:8px">
+          <strong>Viterbi decoding:</strong> After EM converges, Viterbi finds the single
+          most-probable state sequence given the observations. Think of it as "MAP path
+          tracing" through the HMM — dynamic programming over the trellis.
+        </p>
+        <p>
+          <strong>Results:</strong> Two regimes emerge naturally:<br />
+          • Regime 0 (High-Vol): elevated RealizedVol (mean norm = +0.978), higher |OFI| — 1,887 bars (42%)<br />
+          • Regime 1 (Low-Vol): suppressed RealizedVol (mean norm = −0.716), near-zero OFI — 2,590 bars (58%)<br />
+          Transition matrix shows strong diagonal (0.962 / 0.972) — average regime duration ≈ 26 and 36 bars.
+        </p>
+        <div style="margin-top:8px;"><span class="result-chip chip-pass">✓ Worked as designed</span></div>
+        <div class="result-grid">
+          <div class="result-box">
+            <div class="rb-val rb-pass">0.962 / 0.972</div>
+            <div class="rb-lbl">Transition matrix diagonal — strong regime persistence</div>
+          </div>
+          <div class="result-box">
+            <div class="rb-val rb-pass">2 states</div>
+            <div class="rb-lbl">Clean High-Vol / Low-Vol separation in feature space</div>
+          </div>
+          <div class="result-box">
+            <div class="rb-val rb-pass">Converged</div>
+            <div class="rb-lbl">hmmlearn EM convergence confirmed; log-likelihood = −9750.78</div>
+          </div>
+        </div>
+        <div class="warn">
+          A full Bayesian HMM via PyMC NUTS was attempted but produced R-hat ~2.8 and
+          ESS ~5. Root cause: mixture likelihoods create multimodal posteriors NUTS
+          cannot navigate. hmmlearn EM is used throughout. Viterbi gives MAP path —
+          regime uncertainty is NOT propagated into the regression.
+        </div>
+        <div class="tags">
+          <span class="tag">BIC model selection</span>
+          <span class="tag">3-state robustness check</span>
+        </div>
+      </div>
+    </div>
+  </div><!-- /stage 3 -->
+
+  <!-- CONNECTOR 3→4 -->
+  <div class="flow-connector">
+    <span class="arrow">↓</span>
+    <span class="flow-pill">spy_5m_regimes.parquet (each bar has a regime label)</span>
+    <span class="arrow">↓</span>
+  </div>
+
+  <!-- ── STAGE 4: PREDICTIVE ANALYSIS ──────────────────────── -->
+  <div class="stage s4">
+    <div class="stage-left">
+      <div class="card">
+        <div class="card-title">How It Works</div>
+        <div class="card-sub">notebook 04 · src/evaluation.py · statsmodels</div>
+        <p>
+          <strong>Step 1 — Pooled baseline:</strong> Fit a single OLS regression ignoring
+          regimes. This is the null model — OFI predicts returns the same way regardless of
+          market conditions.
+        </p>
+        <div class="eq">
+          r_{t+1} = α + β·OFI_norm_t + γ·r_t + δ·RealizedVol_t + ε_t
+        </div>
+        <p style="margin-top:8px">
+          <strong>Step 2 — Regime-conditioned OLS:</strong> Split the data by regime label,
+          fit a separate OLS per regime. Each regime gets its own α, β, γ, δ.
+        </p>
+        <div class="eq">
+          r_{t+1} = α_k + β_k·OFI_norm_t + γ_k·r_t + δ_k·RealizedVol_t + ε_t
+          for k ∈ {Low-Vol, High-Vol}
+        </div>
+        <p style="margin-top:8px">
+          <strong>Why Newey-West HAC standard errors?</strong><br />
+          Financial returns are serially correlated and heteroskedastic. Standard OLS SEs
+          would be wrong. Newey-West corrects for both, giving valid t-statistics and
+          confidence intervals (maxlags=5 bars).
+        </p>
+        <p>
+          <strong>Step 3 — Formal heterogeneity test:</strong> Fit an interacted model with
+          regime dummies × OFI, then F-test whether the interaction terms are jointly zero.
+          If p &lt; 0.05, OFI's β is statistically different across regimes.
+        </p>
+        <div class="eq">
+          H₀: β₀ = β₁  (OFI equally predictive in both regimes)
+          H₁: β₀ ≠ β₁
+        </div>
+      </div>
+    </div>
+    <div class="stage-node">
+      <div class="stage-num">4</div>
+    </div>
+    <div class="stage-right">
+      <div class="card">
+        <div class="card-title">What &amp; Why</div>
+        <div class="card-sub">Testing the hypothesis statistically</div>
+        <p>
+          This is the core of the research question. We want to know:
+          <strong>does OFI predict future returns, and does that differ by regime?</strong>
+        </p>
+        <p>
+          The economic intuition (Kyle 1985): in high-volatility regimes, market makers
+          widen spreads due to adverse selection risk. Informed traders are more active.
+          This means a given unit of buy pressure (OFI) moves prices <em>more</em> in
+          high-vol than low-vol. So we expect β_OFI,High-Vol &gt; β_OFI,Low-Vol.
+        </p>
+        <p>
+          <strong>What "significant" means here:</strong> a p-value &lt; 0.05 on β_OFI
+          means we can reject the hypothesis that OFI has zero predictive power in that
+          regime. The magnitude of β is small (financial returns are hard to predict) — the
+          <em>comparison between regimes</em> is what matters, not the absolute R².
+        </p>
+        <div class="io-strip">
+          <span class="io-label" style="color:#58a6ff">Output →</span><br />
+          β_OFI per regime with HAC 95% CIs · F-test statistic + p-value<br />
+          In-sample R² by model · 04_beta_ofi_by_regime.png
+        </div>
+        <div style="margin-top:10px;"><span class="result-chip chip-fail">✗ Hypothesis not confirmed</span></div>
+        <div class="result-grid">
+          <div class="result-box">
+            <div class="rb-val rb-fail">p = 0.94</div>
+            <div class="rb-lbl">Pooled β_OFI significance — indistinguishable from zero</div>
+          </div>
+          <div class="result-box">
+            <div class="rb-val rb-warn">p = 0.39</div>
+            <div class="rb-lbl">F-test for β₀ = β₁ — fail to reject; no regime heterogeneity</div>
+          </div>
+          <div class="result-box">
+            <div class="rb-val rb-fail">0.064%</div>
+            <div class="rb-lbl">Pooled in-sample R² — effectively zero explanatory power</div>
+          </div>
+        </div>
+        <p style="margin-top:8px; font-size:11px; color:#8b949e;">
+          Per-regime β_OFI: High-Vol = +0.0000251 (p=0.79, ns) · Low-Vol = −0.0000735 (p=0.056, ns).
+          Signs are opposite across regimes — inconsistent with Kyle (1985) and likely reflects measurement noise.
+          Only the Low-Vol intercept was significant (p=0.011), capturing a sample-specific negative drift unrelated to OFI.
+        </p>
+        <div class="tags">
+          <span class="tag">Regime-conditioned OLS</span>
+          <span class="tag">Newey-West HAC</span>
+          <span class="tag">F-test heterogeneity</span>
+          <span class="tag">β_OFI comparison</span>
+        </div>
+      </div>
+    </div>
+  </div><!-- /stage 4 -->
+
+  <!-- CONNECTOR 4→5 -->
+  <div class="flow-connector">
+    <span class="arrow">↓</span>
+    <span class="flow-pill">β coefficients per regime · in-sample results</span>
+    <span class="arrow">↓</span>
+  </div>
+
+  <!-- ── STAGE 5: VALIDATION ───────────────────────────────── -->
+  <div class="stage s5">
+    <div class="stage-left">
+      <div class="card">
+        <div class="card-title">What &amp; Why</div>
+        <div class="card-sub">Proving it's real, not overfit</div>
+        <p>
+          In-sample results are suspect. With enough variables you can always find a
+          regression that fits historical data — but that doesn't mean it will work on
+          new data. We need <strong>out-of-sample (OOS) validation</strong> to distinguish
+          genuine predictability from spurious in-sample fit.
+        </p>
+        <p>
+          <strong>Why expanding windows?</strong> We use 5 expanding train/test splits
+          (60% train, 40% test). Each split trains on data from the start up to a cutoff,
+          then tests on the next block. "Expanding" means we never discard early data —
+          this is more conservative than rolling windows and mimics how a live model would
+          accumulate training data over time.
+        </p>
+        <p>
+          <strong>Why Diebold-Mariano test?</strong> We need to formally compare two
+          forecasting models. The DM test checks whether the <em>difference in forecast
+          errors</em> between regime-aware and pooled models is statistically significant
+          — not just whether one model looks better visually.
+        </p>
+        <div class="tags">
+          <span class="tag">Walk-forward OOS</span>
+          <span class="tag">5 expanding splits</span>
+          <span class="tag">Diebold-Mariano test</span>
+          <span class="tag">OOS R²</span>
+        </div>
+      </div>
+    </div>
+    <div class="stage-node">
+      <div class="stage-num">5</div>
+    </div>
+    <div class="stage-right">
+      <div class="card">
+        <div class="card-title">How It Works</div>
+        <div class="card-sub">notebook 05 · src/evaluation.py</div>
+        <p>
+          Each walk-forward split does the following on the <strong>training window</strong>:
+          fit hmmlearn HMM → assign regime labels → fit regime-conditioned OLS.
+          Then on the <strong>test window</strong>: decode regimes via Viterbi → predict
+          ForwardReturn using the test-bar's regime to select the appropriate OLS model.
+        </p>
+        <p><strong>OOS R² (Campbell-Thompson metric):</strong></p>
+        <div class="eq">
+          OOS R² = 1 − MSE(model) / MSE(historical mean)
+        </div>
+        <p style="margin-top:6px">
+          If OOS R² &gt; 0: model beats the naive benchmark (just predicting the mean return).<br />
+          If OOS R² &lt; 0: model is worse than the benchmark — a serious failure signal.
+        </p>
+        <p><strong>Diebold-Mariano test:</strong></p>
+        <div class="eq">
+          d_t = e²_{pooled,t} − e²_{regime,t}    (loss differential)
+          DM = mean(d) / se(d)  ~ N(0,1) under H₀
+        </div>
+        <p style="margin-top:6px">
+          DM &lt; −1.96 → regime-aware model is <strong>statistically significantly better</strong>
+          at the 5% level.
+        </p>
+        <div class="io-strip">
+          <span class="io-label" style="color:#db6d28">Output →</span><br />
+          OOS R² per split (regime-aware vs. pooled) · DM statistic + p-value per split<br />
+          Per-regime OOS R² · 05_walkforward_results.png · 05_final_results.csv
+        </div>
+        <div style="margin-top:10px;"><span class="result-chip chip-fail">✗ Both models worse than the mean benchmark</span></div>
+        <div class="result-grid">
+          <div class="result-box">
+            <div class="rb-val rb-fail">−0.64%</div>
+            <div class="rb-lbl">Mean OOS R² — regime-aware model (negative = worse than historical mean)</div>
+          </div>
+          <div class="result-box">
+            <div class="rb-val rb-fail">−0.38%</div>
+            <div class="rb-lbl">Mean OOS R² — pooled baseline (also negative; regime model is worse)</div>
+          </div>
+          <div class="result-box">
+            <div class="rb-val rb-warn">p = 0.41</div>
+            <div class="rb-lbl">Mean DM p-value — no significant difference between the two models</div>
+          </div>
+        </div>
+        <p style="margin-top:8px; font-size:11px; color:#8b949e;">
+          Per-regime OOS R²: High-Vol = −1.50% · Low-Vol = −0.39%. Both negative.
+          Mean DM statistic = −0.165 (slightly favoring regime-aware, but well within noise range).
+          Std dev across splits is large relative to means — results are high-variance, consistent with small test sets.
+        </p>
+        <div class="warn">
+          Each test set is ~1,800 bars. High variance across splits is expected and observed (std ≈ mean for all metrics).
+          Interpret mean DM and mean OOS R² across splits — not any single split.
+        </div>
+      </div>
+    </div>
+  </div><!-- /stage 5 -->
+
+</div><!-- /pipeline -->
+
+
+<!-- ══════════════ VERDICT BANNER ══════════════ -->
+<div class="verdict-banner">
+  <div class="vb-icon">🔬</div>
+  <div>
+    <div class="vb-title">Final Verdict: Clean Null Result</div>
+    <div class="vb-body">
+      The hypothesis — that OFI has heterogeneous predictive power across latent volatility regimes — is
+      <strong>not confirmed</strong>. The OFI proxy showed no statistically significant relationship with
+      future returns in either regime or in the pooled sample. Both models performed worse than the naive
+      mean benchmark on out-of-sample data. The HMM regime detection worked as designed, but the signal it
+      was designed to condition never materialized. Root cause: tick-rule OFI with 60 days of freely available
+      data is too noisy to detect microstructure predictability even if it exists. <strong>This is a valid
+      scientific result, not a failure of execution.</strong>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ ACTUAL RESULTS ══════════════ -->
+<div class="outcome-section">
+  <div class="outcome-title">Actual <span>Results</span> — Full Scorecard</div>
+
+  <!-- Stage-by-stage scorecard -->
+  <div class="outcome-grid">
+    <div class="outcome-card" style="border-color:#16a34a55;">
+      <div class="oc-icon">✅</div>
+      <div class="oc-title" style="color:#4ade80;">Stage 3 — HMM Regime Detection: Worked</div>
+      <p>
+        <strong>Transition matrix diagonal: 0.962 / 0.972</strong> — strong persistence.
+        High-Vol regime: 1,887 bars (42%). Low-Vol: 2,590 bars (58%).
+        Emission means clearly separated in feature space.
+        Average regime duration: ~26 bars (High-Vol) and ~36 bars (Low-Vol).
+        Log-likelihood −9,750.78. EM converged. 2-state preferred over 3-state by BIC.
+      </p>
+    </div>
+
+    <div class="outcome-card" style="border-color:#dc262655;">
+      <div class="oc-icon">❌</div>
+      <div class="oc-title" style="color:#f87171;">Stage 4 — Predictive Regression: Failed</div>
+      <p>
+        <strong>Pooled β_OFI = −0.0000050 (p = 0.94)</strong> — indistinguishable from zero.
+        R² = 0.064%. No predictor significant at any conventional threshold.
+        Regime-conditioned: β_OFI High-Vol = +0.0000251 (p=0.79), Low-Vol = −0.0000735 (p=0.056).
+        Signs are opposite — inconsistent with Kyle (1985).
+        <strong>F-test heterogeneity: F = 0.75, p = 0.39.</strong> Fail to reject H₀: β₀ = β₁.
+      </p>
+    </div>
+
+    <div class="outcome-card" style="border-color:#dc262655;">
+      <div class="oc-icon">❌</div>
+      <div class="oc-title" style="color:#f87171;">Stage 5 — OOS Validation: Failed</div>
+      <p>
+        <strong>OOS R² regime-aware: −0.64%</strong> (worse than mean benchmark).
+        <strong>OOS R² pooled: −0.38%</strong> (also negative; regime model is worse than pooled).
+        Per-regime: High-Vol = −1.50%, Low-Vol = −0.39%.
+        <strong>DM statistic mean: −0.165, p = 0.41</strong> — no statistically significant difference
+        between models. High variance across splits (std ≈ mean) reflects small test sets.
+      </p>
+    </div>
+  </div>
+
+  <!-- What would change the result -->
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px; margin-bottom:28px;">
+    <div class="outcome-card">
+      <div class="oc-title" style="color:#58a6ff; margin-bottom:10px">📋 Why the null result is genuine</div>
+      <p>
+        • Pooled β_OFI has p = 0.94 — essentially zero predictive signal<br />
+        • F-test p = 0.39 — no regime heterogeneity detectable<br />
+        • OOS R² negative for all models — adding information hurts<br />
+        • DM test p = 0.41 — models statistically indistinguishable<br />
+        • Signs of β_OFI flip across regimes — inconsistent with theory<br /><br />
+        <strong>This is not borderline.</strong> Every metric points in the same direction.
+        The tick-rule proxy at 5-minute resolution on 60 days of SPY data does not carry
+        extractable predictive signal with these methods.
+      </p>
+    </div>
+    <div class="outcome-card">
+      <div class="oc-title" style="color:#d29922; margin-bottom:10px">🔧 What would be needed to retest properly</div>
+      <p>
+        • <strong>Real LOB data</strong> (Polygon.io, LOBSTER, IBKR) — tick-rule misclassifies
+        ~30–40% of trades; true OFI would dramatically reduce attenuation bias<br />
+        • <strong>Multi-year history</strong> — 60 days gives ~4,500 bars and walk-forward
+        test sets of ~1,800 bars; need years to reduce sampling variance<br />
+        • <strong>Less-liquid instruments</strong> — SPY is the most-arbed asset in existence;
+        microstructure effects are larger in mid/small-cap equities<br />
+        • <strong>Uncertainty propagation</strong> — collapsed Gibbs sampler or particle filter
+        to propagate regime label uncertainty into the regression
+      </p>
+    </div>
+  </div>
+
+  <!-- Full numbers table -->
+  <div class="limits-panel" style="border-left-color:#58a6ff;">
+    <div class="lp-title" style="color:#58a6ff;">Complete Numerical Results</div>
+    <ul style="grid-template-columns:1fr 1fr 1fr;">
+      <li><strong>Pooled β_OFI:</strong> −0.0000050 &nbsp;·&nbsp; p = 0.94 &nbsp;·&nbsp; ns</li>
+      <li><strong>Pooled R²:</strong> 0.000643 (0.064%) &nbsp;·&nbsp; adj-R² = −0.000027</li>
+      <li><strong>Pooled N:</strong> 4,477 bars &nbsp;·&nbsp; 5m bars, Dec 2025 – Mar 2026</li>
+      <li><strong>High-Vol β_OFI:</strong> +0.0000251 &nbsp;·&nbsp; p = 0.79 &nbsp;·&nbsp; ns</li>
+      <li><strong>Low-Vol β_OFI:</strong> −0.0000735 &nbsp;·&nbsp; p = 0.056 &nbsp;·&nbsp; ns</li>
+      <li><strong>Heterogeneity F-test:</strong> F = 0.75 &nbsp;·&nbsp; p = 0.39 &nbsp;·&nbsp; fail to reject H₀</li>
+      <li><strong>OOS R² regime-aware:</strong> −0.64% ± 0.88% (5 splits)</li>
+      <li><strong>OOS R² pooled:</strong> −0.38% ± 0.55% (5 splits)</li>
+      <li><strong>OOS R² High-Vol:</strong> −1.50% ± 1.45% &nbsp;·&nbsp; Low-Vol: −0.39% ± 1.75%</li>
+      <li><strong>Mean DM statistic:</strong> −0.165 ± 1.27</li>
+      <li><strong>Mean DM p-value:</strong> 0.41 ± 0.29 &nbsp;·&nbsp; ns</li>
+      <li><strong>HMM transition diag:</strong> 0.962 (High-Vol) / 0.972 (Low-Vol)</li>
+    </ul>
+  </div>
+</div><!-- /outcome-section -->
+
+<!-- ══════════════ STACK LEGEND ══════════════ -->
+<div class="stack-legend">
+  <div class="sl-title">Technology Stack</div>
+  <div class="stack-grid">
+    <div class="stack-item">
+      <div class="si-lib">yfinance</div>
+      <div class="si-role">Market data API</div>
+    </div>
+    <div class="stack-item">
+      <div class="si-lib">pandas / numpy</div>
+      <div class="si-role">Data wrangling</div>
+    </div>
+    <div class="stack-item">
+      <div class="si-lib">hmmlearn</div>
+      <div class="si-role">EM + Viterbi HMM</div>
+    </div>
+    <div class="stack-item">
+      <div class="si-lib">statsmodels</div>
+      <div class="si-role">OLS + Newey-West HAC</div>
+    </div>
+    <div class="stack-item">
+      <div class="si-lib">scipy</div>
+      <div class="si-role">Diebold-Mariano test</div>
+    </div>
+    <div class="stack-item">
+      <div class="si-lib">pyarrow</div>
+      <div class="si-role">Parquet I/O</div>
+    </div>
+    <div class="stack-item">
+      <div class="si-lib">arviz</div>
+      <div class="si-role">MCMC diagnostics</div>
+    </div>
+    <div class="stack-item">
+      <div class="si-lib">matplotlib / seaborn</div>
+      <div class="si-role">Visualization</div>
+    </div>
+    <div class="stack-item">
+      <div class="si-lib">pymc</div>
+      <div class="si-role">Bayesian (disabled)</div>
+    </div>
+    <div class="stack-item">
+      <div class="si-lib">pyarrow / parquet</div>
+      <div class="si-role">Columnar caching</div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
